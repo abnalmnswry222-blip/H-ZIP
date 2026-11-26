@@ -1,0 +1,42 @@
+#include <windows.h>
+
+#define IDI_HZIP_MAIN     101
+#define IDI_HZIP_ARCHIVE  102
+
+IDI_HZIP_MAIN     ICON "..\\assets\\hzip.ico"
+IDI_HZIP_ARCHIVE  ICON "..\\assets\\hzip-archive.ico"
+
+1 RT_MANIFEST "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "AlHamza Apps (\x062A\x0637\x0628\x064A\x0642\x0627\x062A \x0627\x0644\x062D\x0645\x0632\x0647)"
+            VALUE "FileDescription",  "H-ZIP High-Performance Archive Manager"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "H-ZIP"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 AlHamza Apps"
+            VALUE "OriginalFilename", "H-ZIP.exe"
+            VALUE "ProductName",      "H-ZIP"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
