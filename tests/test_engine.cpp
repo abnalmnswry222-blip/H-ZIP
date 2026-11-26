@@ -1,5 +1,5 @@
-#include "../core/ArchiveEngine.hpp"
-#include "../core/AppSettings.hpp"
+#include "core/ArchiveEngine.hpp"
+#include "core/AppSettings.hpp"
 
 #include <cassert>
 #include <filesystem>

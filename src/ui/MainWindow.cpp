@@ -175,7 +175,7 @@ void MainWindow::createControls() {
         col.fmt = (i == 1 || i == 2 || i == 3) ? LVCFMT_RIGHT : LVCFMT_LEFT;
         col.cx = widths[i];
         col.pszText = const_cast<wchar_t*>(cols[i]);
-        ListView_InsertColumnW(m_list, i, &col);
+        ListView_InsertColumn(m_list, i, &col);
     }
 
     m_emptyHint = CreateWindowExW(0, L"STATIC", s.emptyDropHint,
@@ -260,7 +260,7 @@ void MainWindow::refreshLanguageTexts() {
         LVCOLUMNW col{};
         col.mask = LVCF_TEXT;
         col.pszText = const_cast<wchar_t*>(cols[i]);
-        ListView_SetColumnW(m_list, i, &col);
+        ListView_SetColumn(m_list, i, &col);
     }
 
     updateTitleAndStatus();
@@ -605,7 +605,7 @@ void MainWindow::populateListView() {
         lvi.mask = LVIF_TEXT;
         lvi.iItem = static_cast<int>(i);
         lvi.pszText = disp.data();
-        ListView_InsertItemW(m_list, &lvi);
+        ListView_InsertItem(m_list, &lvi);
 
         const std::wstring sz = formatByteSize(r.size);
         const std::wstring pk = formatByteSize(r.packedSize);
