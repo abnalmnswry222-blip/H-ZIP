@@ -64,6 +64,9 @@ target_link_libraries(H-ZIP PRIVATE
 set_target_properties(H-ZIP PROPERTIES
     OUTPUT_NAME "H-ZIP"
 )
+if(MSVC)
+    target_link_options(H-ZIP PRIVATE /MANIFEST:NO)
+endif()
 
 # Automated CTest suite
 enable_testing()
