@@ -212,7 +212,7 @@ void configureWriterOptions(
         if (fmt == ArchiveFormat::SevenZip) {
             writer.setPassword(
                 opt.password,
-                opt.encryptHeaders ? bit7z::EncryptionScope::Both : bit7z::EncryptionScope::Data
+                opt.encryptHeaders ? bit7z::EncryptionScope::DataAndHeaders : bit7z::EncryptionScope::DataOnly
             );
         } else if (fmt == ArchiveFormat::Zip) {
             writer.setPassword(opt.password);
