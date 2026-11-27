@@ -157,8 +157,9 @@ struct CompressDlgState {
     bool accepted = false;
     CompressDialogResult result;
     UiLanguage lang = UiLanguage::Arabic;
+    int selectedFmtIdx = 0;
     HWND editOut = nullptr;
-    HWND cmbFmt = nullptr;
+    HWND radioFmt[8]{};
     HWND cmbPreset = nullptr;
     HWND cmbThreads = nullptr;
     HWND editPwd = nullptr;
@@ -206,19 +207,18 @@ LRESULT CALLBACK compressDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             const int code = HIWORD(wParam);
             if (!st) break;
 
-            if (id == 201 && code == CBN_SELCHANGE) {
-                const int idx = static_cast<int>(SendMessageW(st->cmbFmt, CB_GETCURSEL, 0, 0));
-                if (idx >= 0 && idx < static_cast<int>(std::size(kCompressFormats))) {
-                    const ArchiveFormat fmt = kCompressFormats[idx];
-                    fs::path p = getWindowTextStr(st->editOut);
-                    if (!p.empty()) {
-                        p.replace_extension(formatExtension(fmt));
-                        SetWindowTextW(st->editOut, p.wstring().c_str());
-                    }
-                    EnableWindow(st->chkEncryptNames, fmt == ArchiveFormat::SevenZip);
-                    EnableWindow(st->chkSolid, fmt == ArchiveFormat::SevenZip);
-                    EnableWindow(st->editPwd, fmt == ArchiveFormat::SevenZip || fmt == ArchiveFormat::Zip);
+            if (id >= 210 && id < 218) {
+                const int idx = id - 210;
+                st->selectedFmtIdx = idx;
+                const ArchiveFormat fmt = kCompressFormats[idx];
+                fs::path p = getWindowTextStr(st->editOut);
+                if (!p.empty()) {
+                    p.replace_extension(formatExtension(fmt));
+                    SetWindowTextW(st->editOut, p.wstring().c_str());
                 }
+                EnableWindow(st->chkEncryptNames, fmt == ArchiveFormat::SevenZip);
+                EnableWindow(st->chkSolid, fmt == ArchiveFormat::SevenZip);
+                EnableWindow(st->editPwd, fmt == ArchiveFormat::SevenZip || fmt == ArchiveFormat::Zip);
             } else if (id == 206 && code == CBN_SELCHANGE) {
                 const int idx = static_cast<int>(SendMessageW(st->cmbSplit, CB_GETCURSEL, 0, 0));
                 EnableWindow(st->editCustomSplit, idx == 4);
@@ -238,7 +238,7 @@ LRESULT CALLBACK compressDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                 }
             } else if (id == IDOK) {
                 st->result.outputArchive = getWindowTextStr(st->editOut);
-                const int fmtIdx = std::max(0, static_cast<int>(SendMessageW(st->cmbFmt, CB_GETCURSEL, 0, 0)));
+                const int fmtIdx = std::clamp(st->selectedFmtIdx, 0, 7);
                 st->result.options.format = kCompressFormats[fmtIdx];
                 const int preIdx = std::max(0, static_cast<int>(SendMessageW(st->cmbPreset, CB_GETCURSEL, 0, 0)));
                 st->result.options.preset = static_cast<SpeedPreset>(preIdx);
@@ -723,32 +723,29 @@ std::optional<CompressDialogResult> showCompressDialog(
 
     HWND dlg = CreateWindowExW(exStyle, L"HZIP_CompressDlg", s.dlgAddTitle,
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
-        0, 0, 520, 440, parent, nullptr, GetModuleHandleW(nullptr), &st);
+        0, 0, 560, 470, parent, nullptr, GetModuleHandleW(nullptr), &st);
     if (!dlg) return std::nullopt;
 
-    createLabel(dlg, s.lblOutputArchive, 20, 18, 470, 20, 0, true);
-    st.editOut = createEdit(dlg, defaultOutput.wstring().c_str(), 20, 42, 382, 26, 200);
-    createButton(dlg, s.btnBrowse, 410, 41, 86, 28, 209);
+    createLabel(dlg, s.lblOutputArchive, 20, 16, 510, 20, 0, true);
+    st.editOut = createEdit(dlg, defaultOutput.wstring().c_str(), 20, 40, 422, 26, 200);
+    createButton(dlg, s.btnBrowse, 450, 39, 88, 28, 209);
 
-    createLabel(dlg, s.lblFormat, 20, 82, 220, 20);
-    st.cmbFmt = createCombo(dlg, 20, 104, 226, 200, 201);
-    const wchar_t* fmtLabels[] = {
-        L"7z (LZMA2 / ZSTD / AES-256)",
-        L"ZIP (Deflate / AES-256)",
-        L"TAR",
-        L"GZIP (.gz)",
-        L"BZIP2 (.bz2)",
-        L"XZ",
-        L"ZSTD (.zst)",
-        L"WIM"
-    };
-    for (const auto* lbl : fmtLabels) {
-        SendMessageW(st.cmbFmt, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(lbl));
+    createLabel(dlg, s.lblFormat, 20, 78, 260, 20, 0, true);
+    const wchar_t* fmtLabels[] = {L"7z", L"ZIP", L"TAR", L"GZ", L"BZ2", L"XZ", L"ZST", L"WIM"};
+    for (int i = 0; i < 8; ++i) {
+        const int col = i % 4;
+        const int row = i / 4;
+        const DWORD style = WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTORADIOBUTTON | (i == 0 ? WS_GROUP : 0);
+        st.radioFmt[i] = CreateWindowExW(0, L"BUTTON", fmtLabels[i], style,
+            20 + col * 62, 102 + row * 26, 58, 22,
+            dlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(210 + i)), GetModuleHandleW(nullptr), nullptr);
+        SetWindowTheme(st.radioFmt[i], L"", L"");
+        SendMessageW(st.radioFmt[i], WM_SETFONT, reinterpret_cast<WPARAM>(theme().fontBold), TRUE);
     }
-    SendMessageW(st.cmbFmt, CB_SETCURSEL, 0, 0);
+    SendMessageW(st.radioFmt[0], BM_SETCHECK, BST_CHECKED, 0);
 
-    createLabel(dlg, s.lblSpeedPreset, 264, 82, 232, 20);
-    st.cmbPreset = createCombo(dlg, 264, 104, 232, 200, 202);
+    createLabel(dlg, s.lblSpeedPreset, 286, 78, 252, 20, 0, true);
+    st.cmbPreset = createCombo(dlg, 286, 102, 252, 200, 202);
     const wchar_t* presets[] = {
         s.presetStore, s.presetUltraFastZstd, s.presetFast, s.presetNormal, s.presetUltraLzma2
     };
@@ -757,8 +754,8 @@ std::optional<CompressDialogResult> showCompressDialog(
     }
     SendMessageW(st.cmbPreset, CB_SETCURSEL, static_cast<WPARAM>(settings.defaultPreset), 0);
 
-    createLabel(dlg, s.lblThreads, 20, 144, 226, 20);
-    st.cmbThreads = createCombo(dlg, 20, 166, 226, 220, 203);
+    createLabel(dlg, s.lblThreads, 20, 168, 246, 20);
+    st.cmbThreads = createCombo(dlg, 20, 190, 246, 220, 203);
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     const std::wstring autoLbl = std::wstring(s.threadsAuto) + L" (" + std::to_wstring(hw) + L")";
     SendMessageW(st.cmbThreads, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(autoLbl.c_str()));
@@ -769,8 +766,8 @@ std::optional<CompressDialogResult> showCompressDialog(
     SendMessageW(st.cmbThreads, CB_SETCURSEL,
         settings.threadCount <= hw ? settings.threadCount : 0, 0);
 
-    createLabel(dlg, s.lblSplitVolume, 264, 144, 232, 20);
-    st.cmbSplit = createCombo(dlg, 264, 166, 232, 180, 206);
+    createLabel(dlg, s.lblSplitVolume, 286, 168, 252, 20);
+    st.cmbSplit = createCombo(dlg, 286, 190, 252, 180, 206);
     SendMessageW(st.cmbSplit, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(s.splitNone));
     SendMessageW(st.cmbSplit, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"100 MB"));
     SendMessageW(st.cmbSplit, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"500 MB"));
@@ -778,16 +775,16 @@ std::optional<CompressDialogResult> showCompressDialog(
     SendMessageW(st.cmbSplit, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(s.splitCustomPlaceholder));
     SendMessageW(st.cmbSplit, CB_SETCURSEL, 0, 0);
 
-    st.editCustomSplit = createEdit(dlg, L"250", 264, 198, 232, 24, 207, ES_NUMBER);
+    st.editCustomSplit = createEdit(dlg, L"250", 286, 222, 252, 24, 207, ES_NUMBER);
     EnableWindow(st.editCustomSplit, FALSE);
 
-    createLabel(dlg, s.lblPassword, 20, 206, 226, 20);
-    st.editPwd = createEdit(dlg, L"", 20, 228, 226, 26, 204, ES_PASSWORD);
-    st.chkEncryptNames = createCheckbox(dlg, s.chkEncryptNames, 20, 266, 240, 24, 205, true);
-    st.chkSolid = createCheckbox(dlg, s.chkSolid, 264, 266, 232, 24, 208, settings.solidArchive);
+    createLabel(dlg, s.lblPassword, 20, 232, 246, 20);
+    st.editPwd = createEdit(dlg, L"", 20, 254, 246, 26, 204, ES_PASSWORD);
+    st.chkEncryptNames = createCheckbox(dlg, s.chkEncryptNames, 20, 294, 256, 24, 205, true);
+    st.chkSolid = createCheckbox(dlg, s.chkSolid, 286, 294, 252, 24, 208, settings.solidArchive);
 
-    createButton(dlg, s.btnStartCompress, 276, 352, 112, 34, IDOK);
-    createButton(dlg, s.btnCancel, 396, 352, 100, 34, IDCANCEL);
+    createButton(dlg, s.btnStartCompress, 276, 376, 150, 36, IDOK);
+    createButton(dlg, s.btnCancel, 434, 376, 104, 36, IDCANCEL);
 
     centerOverParent(dlg, parent);
     runModalLoop(dlg, parent);

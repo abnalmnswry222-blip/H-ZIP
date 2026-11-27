@@ -9,15 +9,38 @@ struct Strings {
     const wchar_t* appTitle;
     const wchar_t* brandSubtitle;
 
-    // Toolbar
-    const wchar_t* btnOpen;
+    // Top Menu Bar (WinRAR-style)
+    const wchar_t* menuFile;
+    const wchar_t* menuFileOpen;
+    const wchar_t* menuFileBrowseFolder;
+    const wchar_t* menuFileCloseArchive;
+    const wchar_t* menuFileExit;
+
+    const wchar_t* menuCommands;
+    const wchar_t* menuTools;
+    const wchar_t* menuToolsQuick7z;
+    const wchar_t* menuToolsQuickZip;
+
+    const wchar_t* menuFavorites;
+    const wchar_t* favDesktop;
+    const wchar_t* favDocuments;
+    const wchar_t* favDownloads;
+    const wchar_t* favHome;
+
+    const wchar_t* menuOptions;
+    const wchar_t* menuOptionsToggleCtx;
+    const wchar_t* menuHelp;
+    const wchar_t* menuHelpAbout;
+    const wchar_t* aboutText;
+
+    // Toolbar (WinRAR-style: Icon + Arabic/English label underneath)
     const wchar_t* btnAdd;
-    const wchar_t* btnExtract;
+    const wchar_t* btnExtractTo;
     const wchar_t* btnTest;
+    const wchar_t* btnView;
     const wchar_t* btnDelete;
     const wchar_t* btnInfo;
     const wchar_t* btnSettings;
-    const wchar_t* btnLanguage;
 
     // Navigation & Browser
     const wchar_t* lblPath;
@@ -26,14 +49,18 @@ struct Strings {
     const wchar_t* colName;
     const wchar_t* colSize;
     const wchar_t* colPacked;
-    const wchar_t* colRatio;
-    const wchar_t* colMethod;
+    const wchar_t* colType;
     const wchar_t* colModified;
+    const wchar_t* colRatio;
+    const wchar_t* typeFolder;
+    const wchar_t* typeArchive;
+    const wchar_t* typeFile;
     const wchar_t* emptyDropHint;
     const wchar_t* statusReady;
     const wchar_t* statusItemsSummary;
+    const wchar_t* statusFolderSummary;
 
-    // Compress / Add Dialog
+    // Compress / Add Dialog (WinRAR-style)
     const wchar_t* dlgAddTitle;
     const wchar_t* lblOutputArchive;
     const wchar_t* btnBrowse;
@@ -107,6 +134,7 @@ struct Strings {
     const wchar_t* dlgPasswordTitle;
     const wchar_t* msgEnterPassword;
     const wchar_t* msgNoArchiveOpen;
+    const wchar_t* msgSelectItemsAdd;
     const wchar_t* msgSelectItemsDelete;
     const wchar_t* msgConfirmDelete;
     const wchar_t* msgReadOnlyFormat;
@@ -114,7 +142,7 @@ struct Strings {
     const wchar_t* msgErrorTitle;
     const wchar_t* msgSuccessTitle;
 
-    // Context Menu Labels
+    // Context Menu Labels (Arabic Unicode UTF-16)
     const wchar_t* ctxExtractHere;
     const wchar_t* ctxExtractFolder;
     const wchar_t* ctxAddToArchive;
@@ -127,33 +155,59 @@ inline const Strings& getStrings(UiLanguage lang) noexcept {
         L"H-ZIP — مدير الأرشيف فائق السرعة",
         L"تطبيقات الحمزه | AlHamza Apps",
 
-        L"فتح",
+        L"ملف",
+        L"فتح أرشيف...",
+        L"استعراض مجلد...",
+        L"إغلاق الأرشيف",
+        L"خروج",
+
+        L"أوامر",
+        L"أدوات",
+        L"ضغط سريع إلى .7z",
+        L"ضغط سريع إلى .zip",
+
+        L"المفضلة",
+        L"سطح المكتب",
+        L"المستندات",
+        L"التنزيلات",
+        L"المجلد الرئيسي",
+
+        L"خيارات",
+        L"تفعيل/تعطيل قائمة كليك يمين",
+        L"مساعدة",
+        L"حول H-ZIP",
+        L"H-ZIP v1.0.0\nتطبيقات الحمزه (AlHamza Apps)\n\nمدير أرشيف احترافي فائق السرعة بالوضع الليلي مبني بـ C++20 و bit7z / 7-Zip-zstd.",
+
         L"إضافة",
-        L"استخراج",
+        L"استخراج إلى",
         L"فحص",
+        L"عرض",
         L"حذف",
         L"معلومات",
         L"إعدادات",
-        L"EN",
 
         L"المسار:",
         L"أعلى",
         L"بحث:",
         L"الاسم",
-        L"الحجم الأصلي",
+        L"الحجم",
         L"الحجم المضغوط",
-        L"النسبة",
-        L"الخوارزمية",
+        L"النوع",
         L"تاريخ التعديل",
-        L"اسحب وأفلت الملفات أو الأرشيفات هنا للضغط أو التصفح الفوري\nكما يمكنك سحب الملفات من داخل القائمة وإفلاتها خارج البرنامج",
+        L"نسبة الضغط",
+        L"مجلد ملفات",
+        L"أرشيف",
+        L"ملف",
+        L"اسحب وأفلت الملفات أو الأرشيفات هنا للضغط أو التصفح الفوري",
         L"جاهز",
-        L"العناصر: %zu | الحجم: %s | المضغوط: %s | التوفير: %.1f%%",
+        L"الأرشيف: %zu عنصر | الحجم: %s | المضغوط: %s | التوفير: %.1f%%",
+        L"المجلد المحلي: %zu عنصر | إجمالي حجم الملفات: %s | انقر مرتين لفتح الأرشيف",
 
-        L"إضافة إلى أرشيف — H-ZIP",
-        L"ملف الأرشيف الناتج:",
+        L"إضافة إلى الأرشيف — H-ZIP",
+        L"اسم الأرشيف ومكان الحفظ:",
         L"تصفح...",
-        L"صيغة الأرشيف:",
-        L"وضع السرعة والضغط:",
+        L"صيغة الأرشيف (Archive Format):",
+        L"مستوى الضغط والسرعة:",
         L"تخزين فقط (Store)",
         L"فائق السرعة (Ultra-Fast Zstd)",
         L"سريع (Fast)",
@@ -163,15 +217,15 @@ inline const Strings& getStrings(UiLanguage lang) noexcept {
         L"تلقائي (كامل المعالج)",
         L"كلمة المرور (AES-256):",
         L"تشفير أسماء الملفات (7z)",
-        L"تقسيم الأرشيف (Volumes):",
+        L"تقسيم إلى أجزاء (Split Volumes):",
         L"ملف واحد (بدون تقسيم)",
         L"حجم مخصص بالميجابايت (مثال: 250)",
-        L"ضغط صلب (Solid Archive)",
-        L"بدء الضغط",
+        L"أرشيف صلب (Solid Archive)",
+        L"موافق — بدء الضغط",
         L"إلغاء",
 
-        L"استخراج الأرشيف — H-ZIP",
-        L"مجلد الاستخراج:",
+        L"استخراج إلى — H-ZIP",
+        L"مجلد الوجهة للاستخراج:",
         L"استخراج داخل مجلد باسم الأرشيف",
         L"كلمة المرور (إن وجدت):",
         L"بدء الاستخراج",
@@ -210,58 +264,85 @@ inline const Strings& getStrings(UiLanguage lang) noexcept {
         L"English (LTR)",
         L"الأنوية الافتراضية:",
         L"وضع السرعة الافتراضي:",
-        L"تفعيل قائمة كليك يمين في Windows (Context Menu)",
+        L"تفعيل قائمة كليك يمين العربية في Windows",
         L"ربط صيغ الأرشيف بأيقونة H-ZIP",
         L"حفظ وتطبيق",
 
         L"أرشيف محمي بكلمة مرور",
         L"أدخل كلمة المرور لفتح الأرشيف:",
-        L"يرجى فتح أرشيف أو اختيار ملفات أولاً.",
+        L"يرجى فتح أرشيف أولاً أو تحديد ملف أرشيف من القائمة.",
+        L"يرجى تحديد ملف أو مجلد واحد على الأقل لضغطه.",
         L"يرجى تحديد عنصر واحد على الأقل للحذف.",
-        L"هل أنت متأكد من حذف العناصر المحددة من الأرشيف؟",
-        L"هذه الصيغة للتصفح وفك الضغط فقط ولا تدعم التعديل أو الإنشاء.",
+        L"هل أنت متأكد من حذف العناصر المحددة؟",
+        L"هذه الصيغة للتصفح وفك الضغط فقط ولا تدعم الإنشاء أو الحذف.",
         L"تعذر تحميل نواة الضغط 7z.dll. تأكد من وجودها بجانب H-ZIP.exe.",
         L"خطأ — H-ZIP",
         L"تم — H-ZIP",
 
-        L"H-ZIP -> فك الضغط هنا",
-        L"H-ZIP -> فك الضغط في مجلد منفصل",
-        L"H-ZIP -> ضغط إلى أرشيف...",
-        L"H-ZIP -> ضغط سريع إلى .7z",
-        L"H-ZIP -> ضغط سريع إلى .zip"
+        L"فك الضغط هنا (H-ZIP)",
+        L"فك الضغط إلى مجلد منفصل (H-ZIP)",
+        L"إضافة إلى الأرشيف... (H-ZIP)",
+        L"ضغط سريع إلى .7z (H-ZIP)",
+        L"ضغط سريع إلى .zip (H-ZIP)"
     };
 
     static constexpr Strings kEnglish{
         L"H-ZIP — High-Performance Archive Manager",
         L"AlHamza Apps | تطبيقات الحمزه",
 
-        L"Open",
+        L"File",
+        L"Open Archive...",
+        L"Browse Folder...",
+        L"Close Archive",
+        L"Exit",
+
+        L"Commands",
+        L"Tools",
+        L"Quick Compress to .7z",
+        L"Quick Compress to .zip",
+
+        L"Favorites",
+        L"Desktop",
+        L"Documents",
+        L"Downloads",
+        L"Home Folder",
+
+        L"Options",
+        L"Toggle Windows Context Menu",
+        L"Help",
+        L"About H-ZIP",
+        L"H-ZIP v1.0.0\nAlHamza Apps (تطبيقات الحمزه)\n\nHigh-performance Dark Mode archive manager powered by C++20 and bit7z / 7-Zip-zstd.",
+
         L"Add",
-        L"Extract",
+        L"Extract To",
         L"Test",
+        L"View",
         L"Delete",
         L"Info",
         L"Settings",
-        L"عربي",
 
         L"Path:",
         L"Up",
         L"Search:",
         L"Name",
-        L"Original Size",
+        L"Size",
         L"Packed Size",
-        L"Ratio",
-        L"Method",
+        L"Type",
         L"Modified",
-        L"Drag & drop files or archives here to compress or browse instantly\nYou can also drag items out of this list directly to Explorer",
+        L"Ratio",
+        L"File Folder",
+        L"Archive",
+        L"File",
+        L"Drag & drop files or archives here to compress or browse instantly",
         L"Ready",
-        L"Items: %zu | Size: %s | Packed: %s | Saved: %.1f%%",
+        L"Archive: %zu items | Size: %s | Packed: %s | Saved: %.1f%%",
+        L"Local Folder: %zu items | Total Size: %s | Double-click an archive to open",
 
         L"Add to Archive — H-ZIP",
-        L"Output Archive:",
+        L"Output Archive Name:",
         L"Browse...",
         L"Archive Format:",
-        L"Speed / Compression Mode:",
+        L"Compression / Speed Level:",
         L"Store Only (No Compression)",
         L"Ultra-Fast Zstd",
         L"Fast",
@@ -275,10 +356,10 @@ inline const Strings& getStrings(UiLanguage lang) noexcept {
         L"Single File (No Split)",
         L"Custom MB (e.g. 250)",
         L"Solid Archive",
-        L"Compress",
+        L"OK — Compress",
         L"Cancel",
 
-        L"Extract Archive — H-ZIP",
+        L"Extract To — H-ZIP",
         L"Destination Folder:",
         L"Extract into archive-named subfolder",
         L"Password (optional):",
@@ -318,25 +399,26 @@ inline const Strings& getStrings(UiLanguage lang) noexcept {
         L"English (LTR)",
         L"Default CPU Threads:",
         L"Default Speed Preset:",
-        L"Enable Windows Right-Click Context Menu",
+        L"Enable Arabic Windows Right-Click Context Menu",
         L"Associate Archive Extensions with H-ZIP Icon",
         L"Save & Apply",
 
         L"Encrypted Archive",
         L"Enter archive password:",
-        L"Please open an archive or select files first.",
+        L"Please open or select an archive first.",
+        L"Please select at least one file or folder to add.",
         L"Please select at least one item to delete.",
-        L"Are you sure you want to delete the selected items from the archive?",
-        L"This format is read/browse-only and does not support creation or editing.",
+        L"Are you sure you want to delete the selected items?",
+        L"This format is read/browse-only and does not support creation or deletion.",
         L"Failed to load 7z.dll next to H-ZIP.exe.",
         L"Error — H-ZIP",
         L"Done — H-ZIP",
 
-        L"H-ZIP -> Extract Here",
-        L"H-ZIP -> Extract to Separate Folder",
-        L"H-ZIP -> Add to Archive...",
-        L"H-ZIP -> Quick Compress to .7z",
-        L"H-ZIP -> Quick Compress to .zip"
+        L"فك الضغط هنا (H-ZIP)",
+        L"فك الضغط إلى مجلد منفصل (H-ZIP)",
+        L"إضافة إلى الأرشيف... (H-ZIP)",
+        L"ضغط سريع إلى .7z (H-ZIP)",
+        L"ضغط سريع إلى .zip (H-ZIP)"
     };
 
     return lang == UiLanguage::English ? kEnglish : kArabic;

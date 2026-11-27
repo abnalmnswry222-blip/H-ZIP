@@ -37,6 +37,22 @@ void deleteRegTree(HKEY root, const std::wstring& subKey) {
     RegDeleteTreeW(root, subKey.c_str());
 }
 
+void cleanupLegacyKeys() {
+    for (HKEY root : {HKEY_CURRENT_USER, HKEY_CLASSES_ROOT}) {
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP");
+        deleteRegTree(root, L"Software\\Classes\\Directory\\shell\\HZIP");
+        deleteRegTree(root, L"Software\\Classes\\Directory\\Background\\shell\\HZIP");
+        deleteRegTree(root, L"Software\\Classes\\HZIP.ContextMenu");
+        deleteRegTree(root, L"Software\\Classes\\HZIP.DirMenu");
+        // Any legacy flat keys
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP.ExtractHere");
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP.ExtractFolder");
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP.AddArchive");
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP.Quick7z");
+        deleteRegTree(root, L"Software\\Classes\\*\\shell\\HZIP.QuickZip");
+    }
+}
+
 void writeSubCommand(
     const std::wstring& parentShellKey,
     const std::wstring& verbKey,
@@ -62,33 +78,33 @@ bool ShellIntegration::isContextMenuInstalled() {
     return false;
 }
 
-bool ShellIntegration::installContextMenu(UiLanguage lang) {
+bool ShellIntegration::installContextMenu(UiLanguage) {
     const std::wstring exe = exePath();
     const std::wstring iconApp = L"\"" + exe + L"\",0";
-    const auto& s = i18n::getStrings(lang);
+    // Always use full Arabic UTF-16 labels for the context menu
+    const auto& s = i18n::getStrings(UiLanguage::Arabic);
+
+    // Purge any old English/legacy keys first to prevent duplicates
+    cleanupLegacyKeys();
 
     const std::wstring menuStoreKey = L"Software\\Classes\\HZIP.ContextMenu\\shell";
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\HZIP.ContextMenu");
-
-    writeSubCommand(menuStoreKey, L"01ExtractHere", s.ctxExtractHere, iconApp, L"\"" + exe + L"\" --extract-here \"%1\"");
+    writeSubCommand(menuStoreKey, L"01ExtractHere",   s.ctxExtractHere,   iconApp, L"\"" + exe + L"\" --extract-here \"%1\"");
     writeSubCommand(menuStoreKey, L"02ExtractFolder", s.ctxExtractFolder, iconApp, L"\"" + exe + L"\" --extract-folder \"%1\"");
-    writeSubCommand(menuStoreKey, L"03AddArchive", s.ctxAddToArchive, iconApp, L"\"" + exe + L"\" --gui-add \"%1\"");
-    writeSubCommand(menuStoreKey, L"04Quick7z", s.ctxQuick7z, iconApp, L"\"" + exe + L"\" --quick-7z \"%1\"");
-    writeSubCommand(menuStoreKey, L"05QuickZip", s.ctxQuickZip, iconApp, L"\"" + exe + L"\" --quick-zip \"%1\"");
+    writeSubCommand(menuStoreKey, L"03AddArchive",    s.ctxAddToArchive,  iconApp, L"\"" + exe + L"\" --gui-add \"%1\"");
+    writeSubCommand(menuStoreKey, L"04Quick7z",       s.ctxQuick7z,       iconApp, L"\"" + exe + L"\" --quick-7z \"%1\"");
+    writeSubCommand(menuStoreKey, L"05QuickZip",      s.ctxQuickZip,      iconApp, L"\"" + exe + L"\" --quick-zip \"%1\"");
 
-    // Register cascade menu on files (*) and folders (Directory)
-    for (const wchar_t* target : {L"Software\\Classes\\*\\shell\\HZIP", L"Software\\Classes\\Directory\\shell\\HZIP"}) {
-        setRegStr(HKEY_CURRENT_USER, target, L"MUIVerb", L"H-ZIP");
-        setRegStr(HKEY_CURRENT_USER, target, L"Icon", iconApp);
-        setRegStr(HKEY_CURRENT_USER, target, L"ExtendedSubCommandsKey", L"HZIP.ContextMenu");
-    }
-
-    // Separate folder-only quick actions
     const std::wstring dirMenuKey = L"Software\\Classes\\HZIP.DirMenu\\shell";
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\HZIP.DirMenu");
     writeSubCommand(dirMenuKey, L"01AddArchive", s.ctxAddToArchive, iconApp, L"\"" + exe + L"\" --gui-add \"%1\"");
-    writeSubCommand(dirMenuKey, L"02Quick7z", s.ctxQuick7z, iconApp, L"\"" + exe + L"\" --quick-7z \"%1\"");
-    writeSubCommand(dirMenuKey, L"03QuickZip", s.ctxQuickZip, iconApp, L"\"" + exe + L"\" --quick-zip \"%1\"");
+    writeSubCommand(dirMenuKey, L"02Quick7z",    s.ctxQuick7z,      iconApp, L"\"" + exe + L"\" --quick-7z \"%1\"");
+    writeSubCommand(dirMenuKey, L"03QuickZip",   s.ctxQuickZip,     iconApp, L"\"" + exe + L"\" --quick-zip \"%1\"");
+
+    setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\*\\shell\\HZIP", L"MUIVerb", L"H-ZIP");
+    setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\*\\shell\\HZIP", L"Icon", iconApp);
+    setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\*\\shell\\HZIP", L"ExtendedSubCommandsKey", L"HZIP.ContextMenu");
+
+    setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\Directory\\shell\\HZIP", L"MUIVerb", L"H-ZIP");
+    setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\Directory\\shell\\HZIP", L"Icon", iconApp);
     setRegStr(HKEY_CURRENT_USER, L"Software\\Classes\\Directory\\shell\\HZIP", L"ExtendedSubCommandsKey", L"HZIP.DirMenu");
 
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
@@ -96,10 +112,7 @@ bool ShellIntegration::installContextMenu(UiLanguage lang) {
 }
 
 bool ShellIntegration::uninstallContextMenu() {
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\*\\shell\\HZIP");
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\Directory\\shell\\HZIP");
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\HZIP.ContextMenu");
-    deleteRegTree(HKEY_CURRENT_USER, L"Software\\Classes\\HZIP.DirMenu");
+    cleanupLegacyKeys();
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     return true;
 }

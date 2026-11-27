@@ -30,6 +30,16 @@ inline constexpr COLORREF kTextMuted    = RGB(154, 161, 184);  // #9AA1B8
 inline constexpr COLORREF kSelection    = RGB(45, 66, 112);    // #2D4270
 } // namespace colors
 
+enum class ToolbarIconKind {
+    Add,
+    Extract,
+    Test,
+    View,
+    Delete,
+    Info,
+    Settings
+};
+
 class ThemeResources {
 public:
     ThemeResources();
@@ -53,6 +63,7 @@ void applyRtlLayout(HWND hwnd, bool rtl);
 int dpiScale(HWND hwnd, int px);
 
 void drawOwnerButton(const DRAWITEMSTRUCT* dis, bool isPrimary = false, bool isDanger = false);
+void drawToolbarButton(const DRAWITEMSTRUCT* dis, ToolbarIconKind kind);
 
 std::wstring formatByteSize(std::uint64_t bytes);
 std::wstring formatEta(double seconds);

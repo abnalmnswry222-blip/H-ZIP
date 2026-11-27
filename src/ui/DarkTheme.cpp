@@ -45,7 +45,6 @@ ThemeResources& theme() {
 
 void enableDarkTitleBar(HWND hwnd) {
     BOOL dark = TRUE;
-    // DWMWA_USE_IMMERSIVE_DARK_MODE = 20 (Win11 / Win10 20H1+), fallback 19
     if (FAILED(DwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark)))) {
         DwmSetWindowAttribute(hwnd, 19, &dark, sizeof(dark));
     }
@@ -105,16 +104,13 @@ void drawOwnerButton(const DRAWITEMSTRUCT* dis, bool isPrimary, bool isDanger) {
         text = colors::kTextMuted;
     }
 
-    HBRUSH parentBg = theme().bgBrush;
-    FillRect(hdc, &rc, parentBg);
+    FillRect(hdc, &rc, theme().bgBrush);
 
     HBRUSH br = CreateSolidBrush(fill);
     HPEN pen = CreatePen(PS_SOLID, 1, border);
     HGDIOBJ oldBr = SelectObject(hdc, br);
     HGDIOBJ oldPen = SelectObject(hdc, pen);
-
     RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, 8, 8);
-
     SelectObject(hdc, oldBr);
     SelectObject(hdc, oldPen);
     DeleteObject(br);
@@ -127,6 +123,175 @@ void drawOwnerButton(const DRAWITEMSTRUCT* dis, bool isPrimary, bool isDanger) {
     SetTextColor(hdc, text);
     HGDIOBJ oldFont = SelectObject(hdc, isPrimary ? theme().fontBold : theme().fontRegular);
     DrawTextW(hdc, label, -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    SelectObject(hdc, oldFont);
+}
+
+void drawToolbarButton(const DRAWITEMSTRUCT* dis, ToolbarIconKind kind) {
+    if (!dis) return;
+    HDC hdc = dis->hDC;
+    RECT rc = dis->rcItem;
+
+    const bool pressed = (dis->itemState & ODS_SELECTED) != 0;
+    const bool focused = (dis->itemState & ODS_FOCUS) != 0;
+    const bool disabled = (dis->itemState & ODS_DISABLED) != 0;
+
+    FillRect(hdc, &rc, theme().panelBrush);
+
+    COLORREF fill = pressed ? colors::kPressed : RGB(33, 35, 46);
+    COLORREF border = focused ? colors::kAccent : colors::kBorder;
+    if (disabled) {
+        fill = colors::kPanelAlt;
+    }
+
+    HBRUSH cardBr = CreateSolidBrush(fill);
+    HPEN cardPen = CreatePen(PS_SOLID, 1, border);
+    HGDIOBJ oldBr = SelectObject(hdc, cardBr);
+    HGDIOBJ oldPen = SelectObject(hdc, cardPen);
+    RoundRect(hdc, rc.left + 1, rc.top + 1, rc.right - 1, rc.bottom - 1, 8, 8);
+    SelectObject(hdc, oldBr);
+    SelectObject(hdc, oldPen);
+    DeleteObject(cardBr);
+    DeleteObject(cardPen);
+
+    const int cx = (rc.left + rc.right) / 2;
+    const int cy = rc.top + 19;
+
+    auto drawColoredRect = [&](int l, int t, int r, int b, COLORREF c, COLORREF rim) {
+        HBRUSH br = CreateSolidBrush(c);
+        HPEN p = CreatePen(PS_SOLID, 1, rim);
+        HGDIOBJ ob = SelectObject(hdc, br);
+        HGDIOBJ op = SelectObject(hdc, p);
+        RoundRect(hdc, l, t, r, b, 3, 3);
+        SelectObject(hdc, ob);
+        SelectObject(hdc, op);
+        DeleteObject(br);
+        DeleteObject(p);
+    };
+
+    switch (kind) {
+        case ToolbarIconKind::Add: {
+            // Mini stacked books + green '+' badge
+            drawColoredRect(cx - 11, cy - 10, cx + 7, cy - 4, RGB(70, 82, 118), RGB(140, 160, 210));
+            drawColoredRect(cx - 11, cy - 3,  cx + 7, cy + 3, RGB(40, 62, 112), RGB(100, 145, 240));
+            drawColoredRect(cx - 11, cy + 4,  cx + 7, cy + 10, RGB(34, 52, 48), RGB(90, 140, 120));
+            drawColoredRect(cx + 2, cy + 1, cx + 14, cy + 13, colors::kSuccess, RGB(150, 245, 200));
+            HPEN wp = CreatePen(PS_SOLID, 2, RGB(12, 22, 16));
+            HGDIOBJ op = SelectObject(hdc, wp);
+            MoveToEx(hdc, cx + 8, cy + 3, nullptr); LineTo(hdc, cx + 8, cy + 11);
+            MoveToEx(hdc, cx + 4, cy + 7, nullptr); LineTo(hdc, cx + 12, cy + 7);
+            SelectObject(hdc, op);
+            DeleteObject(wp);
+            break;
+        }
+        case ToolbarIconKind::Extract: {
+            // Golden folder + upward/outward blue arrow
+            drawColoredRect(cx - 12, cy - 5, cx + 12, cy + 10, colors::kGold, RGB(255, 230, 145));
+            drawColoredRect(cx - 12, cy - 9, cx - 1,  cy - 4, RGB(195, 152, 62), colors::kGold);
+            HPEN ap = CreatePen(PS_SOLID, 2, colors::kAccentHover);
+            HGDIOBJ op = SelectObject(hdc, ap);
+            MoveToEx(hdc, cx + 2, cy + 5, nullptr); LineTo(hdc, cx + 2, cy - 11);
+            MoveToEx(hdc, cx - 3, cy - 6, nullptr); LineTo(hdc, cx + 2, cy - 11); LineTo(hdc, cx + 7, cy - 6);
+            SelectObject(hdc, op);
+            DeleteObject(ap);
+            break;
+        }
+        case ToolbarIconKind::Test: {
+            // Emerald check circle
+            HBRUSH br = CreateSolidBrush(RGB(28, 72, 56));
+            HPEN p = CreatePen(PS_SOLID, 2, colors::kSuccess);
+            HGDIOBJ ob = SelectObject(hdc, br);
+            HGDIOBJ op = SelectObject(hdc, p);
+            Ellipse(hdc, cx - 11, cy - 11, cx + 11, cy + 11);
+            MoveToEx(hdc, cx - 5, cy, nullptr);
+            LineTo(hdc, cx - 1, cy + 5);
+            LineTo(hdc, cx + 6, cy - 5);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(br);
+            DeleteObject(p);
+            break;
+        }
+        case ToolbarIconKind::View: {
+            // Document + cyan magnifier
+            drawColoredRect(cx - 10, cy - 11, cx + 6, cy + 10, RGB(44, 49, 66), RGB(140, 154, 190));
+            HBRUSH br = CreateSolidBrush(RGB(30, 58, 92));
+            HPEN p = CreatePen(PS_SOLID, 2, colors::kAccentHover);
+            HGDIOBJ ob = SelectObject(hdc, br);
+            HGDIOBJ op = SelectObject(hdc, p);
+            Ellipse(hdc, cx - 2, cy - 4, cx + 11, cy + 9);
+            MoveToEx(hdc, cx + 9, cy + 7, nullptr);
+            LineTo(hdc, cx + 13, cy + 12);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(br);
+            DeleteObject(p);
+            break;
+        }
+        case ToolbarIconKind::Delete: {
+            // Crimson X badge
+            HBRUSH br = CreateSolidBrush(RGB(78, 28, 38));
+            HPEN p = CreatePen(PS_SOLID, 2, colors::kDanger);
+            HGDIOBJ ob = SelectObject(hdc, br);
+            HGDIOBJ op = SelectObject(hdc, p);
+            RoundRect(hdc, cx - 11, cy - 10, cx + 11, cy + 10, 5, 5);
+            MoveToEx(hdc, cx - 5, cy - 5, nullptr); LineTo(hdc, cx + 5, cy + 5);
+            MoveToEx(hdc, cx + 5, cy - 5, nullptr); LineTo(hdc, cx - 5, cy + 5);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(br);
+            DeleteObject(p);
+            break;
+        }
+        case ToolbarIconKind::Info: {
+            // Blue 'i' circle
+            HBRUSH br = CreateSolidBrush(RGB(36, 56, 102));
+            HPEN p = CreatePen(PS_SOLID, 2, colors::kAccent);
+            HGDIOBJ ob = SelectObject(hdc, br);
+            HGDIOBJ op = SelectObject(hdc, p);
+            Ellipse(hdc, cx - 11, cy - 11, cx + 11, cy + 11);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(br);
+            DeleteObject(p);
+            SetBkMode(hdc, TRANSPARENT);
+            SetTextColor(hdc, colors::kGold);
+            HGDIOBJ of = SelectObject(hdc, theme().fontBold);
+            RECT ir{cx - 8, cy - 10, cx + 8, cy + 10};
+            DrawTextW(hdc, L"i", 1, &ir, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            SelectObject(hdc, of);
+            break;
+        }
+        case ToolbarIconKind::Settings: {
+            // Silver-gold gear ring
+            HBRUSH br = CreateSolidBrush(RGB(44, 48, 64));
+            HPEN p = CreatePen(PS_SOLID, 3, colors::kTextMuted);
+            HGDIOBJ ob = SelectObject(hdc, br);
+            HGDIOBJ op = SelectObject(hdc, p);
+            Ellipse(hdc, cx - 10, cy - 10, cx + 10, cy + 10);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(br);
+            DeleteObject(p);
+            HBRUSH ib = CreateSolidBrush(colors::kGold);
+            HPEN ip = CreatePen(PS_SOLID, 1, colors::kGold);
+            ob = SelectObject(hdc, ib);
+            op = SelectObject(hdc, ip);
+            Ellipse(hdc, cx - 4, cy - 4, cx + 4, cy + 4);
+            SelectObject(hdc, ob);
+            SelectObject(hdc, op);
+            DeleteObject(ib);
+            DeleteObject(ip);
+            break;
+        }
+    }
+
+    wchar_t label[128]{};
+    GetWindowTextW(dis->hwndItem, label, static_cast<int>(std::size(label)));
+    RECT textRc{rc.left + 2, rc.top + 33, rc.right - 2, rc.bottom - 3};
+    SetBkMode(hdc, TRANSPARENT);
+    SetTextColor(hdc, disabled ? colors::kTextMuted : colors::kTextPrimary);
+    HGDIOBJ oldFont = SelectObject(hdc, theme().fontSmall);
+    DrawTextW(hdc, label, -1, &textRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     SelectObject(hdc, oldFont);
 }
 

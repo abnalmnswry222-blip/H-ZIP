@@ -342,6 +342,8 @@ const bit7z::BitInFormat& ArchiveEngine::toInFormat(ArchiveFormat fmt) {
         case ArchiveFormat::Nsis:     return bit7z::BitFormat::Nsis;
         case ArchiveFormat::Arj:      return bit7z::BitFormat::Arj;
         case ArchiveFormat::Lzh:      return bit7z::BitFormat::Lzh;
+        case ArchiveFormat::Cpio:     return bit7z::BitFormat::Cpio;
+        case ArchiveFormat::Lzma:     return bit7z::BitFormat::Lzma;
         case ArchiveFormat::Auto:
         default:                      return bit7z::BitFormat::Auto;
     }
@@ -381,6 +383,8 @@ ArchiveFormat ArchiveEngine::detectFormatFromPath(const fs::path& p) {
     if (name.ends_with(L".nsis")) return ArchiveFormat::Nsis;
     if (name.ends_with(L".arj")) return ArchiveFormat::Arj;
     if (name.ends_with(L".lzh") || name.ends_with(L".lha")) return ArchiveFormat::Lzh;
+    if (name.ends_with(L".cpio")) return ArchiveFormat::Cpio;
+    if (name.ends_with(L".lzma")) return ArchiveFormat::Lzma;
     return ArchiveFormat::Auto;
 }
 
@@ -404,6 +408,8 @@ std::wstring ArchiveEngine::formatDisplayName(ArchiveFormat fmt) {
         case ArchiveFormat::Nsis:     return L"NSIS";
         case ArchiveFormat::Arj:      return L"ARJ";
         case ArchiveFormat::Lzh:      return L"LZH";
+        case ArchiveFormat::Cpio:     return L"CPIO";
+        case ArchiveFormat::Lzma:     return L"LZMA";
         default:                      return L"AUTO";
     }
 }
@@ -412,7 +418,7 @@ std::vector<std::wstring> ArchiveEngine::supportedArchiveExtensions() {
     return {
         L".7z", L".zip", L".rar", L".tar", L".gz", L".tgz", L".bz2", L".tbz2",
         L".xz", L".txz", L".zst", L".zstd", L".tzst", L".wim", L".iso", L".cab",
-        L".dmg", L".deb", L".rpm", L".arj", L".lzh", L".lha"
+        L".dmg", L".deb", L".rpm", L".arj", L".lzh", L".lha", L".cpio", L".lzma"
     };
 }
 
@@ -452,6 +458,8 @@ ArchiveListingResult ArchiveEngine::listArchive(
     else if (fmt == bit7z::BitFormat::Nsis) result.metadata.formatName = L"NSIS";
     else if (fmt == bit7z::BitFormat::Arj) result.metadata.formatName = L"ARJ";
     else if (fmt == bit7z::BitFormat::Lzh) result.metadata.formatName = L"LZH";
+    else if (fmt == bit7z::BitFormat::Cpio) result.metadata.formatName = L"CPIO";
+    else if (fmt == bit7z::BitFormat::Lzma) result.metadata.formatName = L"LZMA";
     else result.metadata.formatName = L"Archive";
 
     auto propSolid = reader.archiveProperty(bit7z::BitProperty::Solid);

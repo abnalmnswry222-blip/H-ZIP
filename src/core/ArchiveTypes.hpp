@@ -33,7 +33,9 @@ enum class ArchiveFormat {
     Rpm,
     Nsis,
     Arj,
-    Lzh
+    Lzh,
+    Cpio,
+    Lzma
 };
 
 enum class SpeedPreset {
@@ -195,6 +197,8 @@ inline std::wstring formatExtension(ArchiveFormat fmt) {
         case ArchiveFormat::Nsis:     return L".exe";
         case ArchiveFormat::Arj:      return L".arj";
         case ArchiveFormat::Lzh:      return L".lzh";
+        case ArchiveFormat::Cpio:     return L".cpio";
+        case ArchiveFormat::Lzma:     return L".lzma";
         default:                      return L".7z";
     }
 }
